@@ -189,6 +189,26 @@ with the same name.
 Options only apply when their `build_tags` (if any) include the `build_tag` plugin option.
 A method's `build_tags` also decide whether the method is generated (see [Build tags](#build-tags)).
 
+### Summaries for additional bindings
+
+Each of a method's `additional_bindings` becomes its own operation, and by default each one takes
+the method's summary, so docs list the same title for every binding. Name them with
+`additional_binding_summaries` in `openapi.method_params`, in the order the bindings are declared.
+An empty string, or a binding past the end of the list, keeps the method's summary. Unlike headers,
+the summaries apply whatever the build tag.
+
+```proto
+rpc GetLinkedAccountHealth(GetLinkedAccountHealthRequest) returns (LinkedAccountHealth) {
+    option (google.api.http) = {
+        get: "/v1/{name=connectors/*/linkedaccounts/*/health}"
+        additional_bindings: {get: "/v1/{name=connectors/*/consumers/*/health}"}
+    };
+    option (openapi.method_params) = {
+        additional_binding_summaries: ["Get Consumer Account Health"]
+    };
+}
+```
+
 ### Custom responses
 
 Add responses to every operation in a file, service or method with `custom_responses`, keyed by status code.

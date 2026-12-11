@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package tests.bindingsummaries.message.v1;
+
+import "google/api/annotations.proto";
+import "openapi/annotations.proto";
+
+option go_package = "github.com/kollalabs/protoc-gen-openapi/examples/tests/bindingsummaries/message/v1;message";
+
+service Messaging {
+  // Get Message | Each binding is its own operation. The first additional
+  // binding takes the summary method_params names for it; the second names an
+  // empty one, so it keeps the method's summary. The names apply whatever the
+  // build tag, though method_params is tagged public_docs.
+  rpc GetMessage(GetMessageRequest) returns (Message) {
+    option (google.api.http) = {
+      get : "/v1/messages/{message_id}"
+      additional_bindings {
+        get : "/v1/users/{user_id}/messages/{message_id}"
+      }
+      additional_bindings {
+        post : "/v1/messages:lookup"
+        body : "*"
+      }
+    };
+    option (openapi.method_params) = {
+      build_tags: ["public_docs"]
+      additional_binding_summaries: ["Get Message by User", ""]
+    };
+  }
+}
+
+message GetMessageRequest {
+  string message_id = 1;
+  string user_id = 2;
+}
+
+message Message {
+  string message_id = 1;
+  string text = 2;
+}

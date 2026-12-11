@@ -338,6 +338,16 @@ func parametersOption(options proto.Message, xt protoreflect.ExtensionType) *ope
 	return proto.GetExtension(options, xt).(*open_api_extensions.Parameters)
 }
 
+// additionalBindingSummary returns the summary method_params names for the
+// method's i-th additional binding (0-based), or "" when it names none.
+func additionalBindingSummary(p *open_api_extensions.Parameters, i int) string {
+	summaries := p.GetAdditionalBindingSummaries()
+	if i < len(summaries) {
+		return summaries[i]
+	}
+	return ""
+}
+
 func messageRefName(ref string) protoreflect.FullName {
 	return protoreflect.FullName(strings.TrimPrefix(ref, "."))
 }
@@ -1064,6 +1074,15 @@ func (g *OpenAPIv3Generator) addPathsToDocumentV3(d *v3.Document, file *protogen
 						d, summary, operationID, service.GoName, comment, defaultHost, binding.path, binding.body, inputMessage, outputMessage, scopeParams)
 					if err != nil {
 						return err
+					}
+
+					// An additional binding is its own operation; give it the summary
+					// the method names for it, so docs don't repeat one title per binding.
+					// An `Operation` annotation, merged below, still wins.
+					if i > 0 {
+						if s := additionalBindingSummary(methodParams, i-1); s != "" {
+							op.Summary = s
+						}
 					}
 
 					// Merge any `Operation` annotations with the current
