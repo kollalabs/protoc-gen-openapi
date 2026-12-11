@@ -339,10 +339,11 @@ func parametersOption(options proto.Message, xt protoreflect.ExtensionType) *ope
 }
 
 // additionalBindingSummary returns the summary method_params names for the
-// method's i-th additional binding (0-based), or "" when it names none.
+// method's i-th additional binding (0-based, as declared), or "" when it names
+// none. The rule's own binding, i = -1, never has one.
 func additionalBindingSummary(p *open_api_extensions.Parameters, i int) string {
 	summaries := p.GetAdditionalBindingSummaries()
-	if i < len(summaries) {
+	if i >= 0 && i < len(summaries) {
 		return summaries[i]
 	}
 	return ""
@@ -987,13 +988,17 @@ type httpBinding struct {
 	method string
 	path   string
 	body   string
+	// additional is the binding's index in rule.AdditionalBindings as declared,
+	// or -1 for the rule's own binding. Skipped bindings leave gaps, so it can
+	// differ from the binding's position in httpBindings' result.
+	additional int
 }
 
 // httpBindings returns rule's binding and additional_bindings, skipping ones OpenAPI can't represent.
 func httpBindings(rule *annotations.HttpRule, methodFullName string) []httpBinding {
 	var bindings []httpBinding
-	for _, r := range append([]*annotations.HttpRule{rule}, rule.AdditionalBindings...) {
-		b := httpBinding{body: r.Body}
+	for i, r := range append([]*annotations.HttpRule{rule}, rule.AdditionalBindings...) {
+		b := httpBinding{body: r.Body, additional: i - 1}
 		switch pattern := r.Pattern.(type) {
 		case *annotations.HttpRule_Get:
 			b.method, b.path = "GET", pattern.Get
@@ -1085,10 +1090,8 @@ func (g *OpenAPIv3Generator) addPathsToDocumentV3(d *v3.Document, file *protogen
 					// An additional binding is its own operation; give it the summary
 					// the method names for it, so docs don't repeat one title per binding.
 					// An `Operation` annotation, merged below, still wins.
-					if i > 0 {
-						if s := additionalBindingSummary(methodParams, i-1); s != "" {
-							op.Summary = s
-						}
+					if s := additionalBindingSummary(methodParams, binding.additional); s != "" {
+						op.Summary = s
 					}
 
 					// Merge any `Operation` annotations with the current

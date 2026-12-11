@@ -6,6 +6,105 @@ info:
     title: Messaging API
     version: 1.2.3
 paths:
+    /v1/archive:
+        get:
+            tags:
+                - Messaging
+            summary: Get Archived Messages
+            description: |-
+                Summaries follow the declared order of additional_bindings,
+                 even when one is skipped: the custom LOCK binding can't be represented, so
+                 "Get Archived Messages" still lands on /v1/archive. /v1/drafts is past the
+                 end of the list and keeps the method's summary.
+            operationId: Messaging_ListMessages_2
+            parameters:
+                - name: messageId
+                  in: query
+                  schema:
+                    type: string
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Message'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /v1/drafts:
+        get:
+            tags:
+                - Messaging
+            summary: List Messages
+            description: |-
+                Summaries follow the declared order of additional_bindings,
+                 even when one is skipped: the custom LOCK binding can't be represented, so
+                 "Get Archived Messages" still lands on /v1/archive. /v1/drafts is past the
+                 end of the list and keeps the method's summary.
+            operationId: Messaging_ListMessages_3
+            parameters:
+                - name: messageId
+                  in: query
+                  schema:
+                    type: string
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Message'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /v1/messages:
+        get:
+            tags:
+                - Messaging
+            summary: List Messages
+            description: |-
+                Summaries follow the declared order of additional_bindings,
+                 even when one is skipped: the custom LOCK binding can't be represented, so
+                 "Get Archived Messages" still lands on /v1/archive. /v1/drafts is past the
+                 end of the list and keeps the method's summary.
+            operationId: Messaging_ListMessages
+            parameters:
+                - name: messageId
+                  in: query
+                  schema:
+                    type: string
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Message'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
     /v1/messages/{messageId}:
         get:
             tags:
