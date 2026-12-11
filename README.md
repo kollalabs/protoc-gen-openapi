@@ -194,7 +194,8 @@ A method's `build_tags` also decide whether the method is generated (see [Build 
 Each service's operations are tagged with the service's name, which docs such as ReadMe show as the
 section name, so a multi-word service reads `ConsumerAccountNotes`. Set a readable one with `tag_name`
 in `openapi.service_params`. Operation IDs keep the service's name, so page URLs built from them
-don't change. Like `additional_binding_summaries`, it applies whatever the build tag.
+don't change. Services that share a `tag_name` share a section; the tag is listed once, with the
+first service's description. Like `additional_binding_summaries`, it applies whatever the build tag.
 
 ```proto
 service ConsumerAccountNotes {
@@ -209,8 +210,9 @@ service ConsumerAccountNotes {
 Each of a method's `additional_bindings` becomes its own operation, and by default each one takes
 the method's summary, so docs list the same title for every binding. Name them with
 `additional_binding_summaries` in `openapi.method_params`, in the order the bindings are declared.
-An empty string, or a binding past the end of the list, keeps the method's summary. Unlike headers,
-the summaries apply whatever the build tag.
+A blank entry, or a binding past the end of the list, keeps the method's summary. A binding's
+summary also wins over an `openapi.v3.operation` summary, which applies to every binding. Unlike
+headers, the summaries apply whatever the build tag.
 
 ```proto
 rpc GetLinkedAccountHealth(GetLinkedAccountHealthRequest) returns (LinkedAccountHealth) {

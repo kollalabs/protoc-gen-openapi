@@ -16,6 +16,7 @@
 package generator
 
 import (
+	"cmp"
 	"fmt"
 	"log"
 	"maps"
@@ -338,13 +339,28 @@ func parametersOption(options proto.Message, xt protoreflect.ExtensionType) *ope
 	return proto.GetExtension(options, xt).(*open_api_extensions.Parameters)
 }
 
+// addTag adds a tag named name unless tags has one already, as when services
+// share a tag_name: tag names must be unique. The first service's description
+// stays, unless it had none.
+func addTag(tags []*v3.Tag, name, description string) []*v3.Tag {
+	for _, t := range tags {
+		if t.Name == name {
+			if t.Description == "" {
+				t.Description = description
+			}
+			return tags
+		}
+	}
+	return append(tags, &v3.Tag{Name: name, Description: description})
+}
+
 // additionalBindingSummary returns the summary method_params names for the
 // method's i-th additional binding (0-based, as declared), or "" when it names
 // none. The rule's own binding, i = -1, never has one.
 func additionalBindingSummary(p *open_api_extensions.Parameters, i int) string {
 	summaries := p.GetAdditionalBindingSummaries()
 	if i >= 0 && i < len(summaries) {
-		return summaries[i]
+		return strings.TrimSpace(summaries[i])
 	}
 	return ""
 }
@@ -1040,10 +1056,7 @@ func (g *OpenAPIv3Generator) addPathsToDocumentV3(d *v3.Document, file *protogen
 		params := parametersOption(service.Desc.Options(), open_api_extensions.E_ServiceParams)
 		// The tag names the service's section in docs; service_params can set a
 		// readable one in place of the Go name.
-		tagName := service.GoName
-		if params.GetTagName() != "" {
-			tagName = params.GetTagName()
-		}
+		tagName := cmp.Or(params.GetTagName(), service.GoName)
 		for _, method := range service.Methods {
 			comment := g.filterMethodDescription(method.Comments.Leading)
 			inputMessage := method.Input
@@ -1087,17 +1100,18 @@ func (g *OpenAPIv3Generator) addPathsToDocumentV3(d *v3.Document, file *protogen
 						return err
 					}
 
-					// An additional binding is its own operation; give it the summary
-					// the method names for it, so docs don't repeat one title per binding.
-					// An `Operation` annotation, merged below, still wins.
-					if s := additionalBindingSummary(methodParams, binding.additional); s != "" {
-						op.Summary = s
-					}
-
 					// Merge any `Operation` annotations with the current
 					extOperation := proto.GetExtension(method.Desc.Options(), v3.E_Operation)
 					if extOperation != nil {
 						proto.Merge(op, extOperation.(*v3.Operation))
+					}
+
+					// An additional binding is its own operation; give it the summary
+					// the method names for it, so docs don't repeat one title per binding.
+					// It's more specific than an `Operation` annotation's summary, which
+					// applies to every binding, so it's applied after the merge.
+					if s := additionalBindingSummary(methodParams, binding.additional); s != "" {
+						op.Summary = s
 					}
 					// Operation IDs must be unique.
 					if i > 0 {
@@ -1111,7 +1125,7 @@ func (g *OpenAPIv3Generator) addPathsToDocumentV3(d *v3.Document, file *protogen
 
 		if annotationsCount > internalHiddenCount {
 			comment := g.filterCommentString(service.Comments.Leading, false)
-			d.Tags = append(d.Tags, &v3.Tag{Name: tagName, Description: comment})
+			d.Tags = addTag(d.Tags, tagName, comment)
 		}
 	}
 	return nil

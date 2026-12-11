@@ -58,6 +58,32 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Status'
+    /v1/notes/{note_id}/history:
+        get:
+            tags:
+                - Message Notes
+            summary: List Message Note History
+            description: Lists a note's earlier versions.
+            operationId: MessageNoteHistory_ListMessageNoteHistory
+            parameters:
+                - name: note_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MessageNote'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
 components:
     schemas:
         GoogleProtobufAny:

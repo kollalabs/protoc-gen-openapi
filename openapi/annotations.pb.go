@@ -32,13 +32,15 @@ type Parameters struct {
 	CustomResponses map[string]*Response `protobuf:"bytes,3,rep,name=custom_responses,json=customResponses" json:"custom_responses,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Summaries (page titles) for a method's additional_bindings, in the order
 	// they're declared. Each binding is its own operation and by default takes
-	// the method's summary, so docs list the same title more than once. An empty
-	// string, or a binding past the end of the list, keeps the method's summary.
+	// the method's summary, so docs list the same title more than once. A blank
+	// entry, or a binding past the end of the list, keeps the method's summary.
+	// Wins over an openapi.v3.operation summary, which applies to every binding.
 	// Read from method_params only, whatever the build tag.
 	AdditionalBindingSummaries []string `protobuf:"bytes,4,rep,name=additional_binding_summaries,json=additionalBindingSummaries" json:"additional_binding_summaries,omitempty"`
 	// Tag for a service's operations, which docs such as ReadMe show as the
 	// section name; defaults to the service's name, e.g. "ConsumerAccountNotes".
-	// Read from service_params only, whatever the build tag.
+	// Services that share one share a section. Read from service_params only,
+	// whatever the build tag.
 	TagName *string `protobuf:"bytes,5,opt,name=tag_name,json=tagName" json:"tag_name,omitempty"`
 }
 

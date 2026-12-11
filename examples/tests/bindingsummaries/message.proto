@@ -4,6 +4,7 @@ package tests.bindingsummaries.message.v1;
 
 import "google/api/annotations.proto";
 import "openapi/annotations.proto";
+import "openapiv3/annotations.proto";
 
 option go_package = "github.com/kollalabs/protoc-gen-openapi/examples/tests/bindingsummaries/message/v1;message";
 
@@ -51,6 +52,27 @@ service Messaging {
     };
     option (openapi.method_params) = {
       additional_binding_summaries: ["Lock Messages", "Get Archived Messages"]
+    };
+  }
+
+  // Search Messages | An openapi.v3.operation summary applies to every binding,
+  // but a binding's own summary is more specific and wins. A blank entry is
+  // ignored, so /v1/search:all keeps the operation's summary.
+  rpc SearchMessages(GetMessageRequest) returns (Message) {
+    option (google.api.http) = {
+      get : "/v1/search"
+      additional_bindings {
+        get : "/v1/search:archive"
+      }
+      additional_bindings {
+        get : "/v1/search:all"
+      }
+    };
+    option (openapi.v3.operation) = {
+      summary : "Search All Messages"
+    };
+    option (openapi.method_params) = {
+      additional_binding_summaries: ["Search Archived Messages", "  "]
     };
   }
 }

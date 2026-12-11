@@ -18,6 +18,18 @@ service MessageNotes {
   }
 }
 
+// A service sharing another's tag_name joins its section: the tag is listed
+// once, with the first service's description.
+service MessageNoteHistory {
+  option (openapi.service_params) = {
+    tag_name: "Message Notes"
+  };
+  // List Message Note History | Lists a note's earlier versions.
+  rpc ListMessageNoteHistory(GetMessageNoteRequest) returns (MessageNote) {
+    option (google.api.http) = {get: "/v1/notes/{note_id}/history"};
+  }
+}
+
 // A service with no tag_name keeps its Go name as the tag.
 service Messaging {
   // Get Message | Gets a message.
