@@ -16,6 +16,7 @@
 package generator
 
 import (
+	"cmp"
 	"fmt"
 	"log"
 	"maps"
@@ -336,6 +337,32 @@ func parametersOption(options proto.Message, xt protoreflect.ExtensionType) *ope
 		return nil
 	}
 	return proto.GetExtension(options, xt).(*open_api_extensions.Parameters)
+}
+
+// addTag adds a tag named name unless tags has one already, as when services
+// share a tag_name: tag names must be unique. The first service's description
+// stays, unless it had none.
+func addTag(tags []*v3.Tag, name, description string) []*v3.Tag {
+	for _, t := range tags {
+		if t.Name == name {
+			if t.Description == "" {
+				t.Description = description
+			}
+			return tags
+		}
+	}
+	return append(tags, &v3.Tag{Name: name, Description: description})
+}
+
+// additionalBindingSummary returns the summary method_params names for the
+// method's i-th additional binding (0-based, as declared), or "" when it names
+// none. The rule's own binding, i = -1, never has one.
+func additionalBindingSummary(p *open_api_extensions.Parameters, i int) string {
+	summaries := p.GetAdditionalBindingSummaries()
+	if i >= 0 && i < len(summaries) {
+		return strings.TrimSpace(summaries[i])
+	}
+	return ""
 }
 
 func messageRefName(ref string) protoreflect.FullName {
@@ -977,13 +1004,17 @@ type httpBinding struct {
 	method string
 	path   string
 	body   string
+	// additional is the binding's index in rule.AdditionalBindings as declared,
+	// or -1 for the rule's own binding. Skipped bindings leave gaps, so it can
+	// differ from the binding's position in httpBindings' result.
+	additional int
 }
 
 // httpBindings returns rule's binding and additional_bindings, skipping ones OpenAPI can't represent.
 func httpBindings(rule *annotations.HttpRule, methodFullName string) []httpBinding {
 	var bindings []httpBinding
-	for _, r := range append([]*annotations.HttpRule{rule}, rule.AdditionalBindings...) {
-		b := httpBinding{body: r.Body}
+	for i, r := range append([]*annotations.HttpRule{rule}, rule.AdditionalBindings...) {
+		b := httpBinding{body: r.Body, additional: i - 1}
 		switch pattern := r.Pattern.(type) {
 		case *annotations.HttpRule_Get:
 			b.method, b.path = "GET", pattern.Get
@@ -1023,6 +1054,9 @@ func (g *OpenAPIv3Generator) addPathsToDocumentV3(d *v3.Document, file *protogen
 		// its name and description stay out of builds that hide it entirely.
 		internalHiddenCount := 0
 		params := parametersOption(service.Desc.Options(), open_api_extensions.E_ServiceParams)
+		// The tag names the service's section in docs; service_params can set a
+		// readable one in place of the Go name.
+		tagName := cmp.Or(params.GetTagName(), service.GoName)
 		for _, method := range service.Methods {
 			comment := g.filterMethodDescription(method.Comments.Leading)
 			inputMessage := method.Input
@@ -1061,7 +1095,7 @@ func (g *OpenAPIv3Generator) addPathsToDocumentV3(d *v3.Document, file *protogen
 
 				for i, binding := range bindings {
 					op, path2, err := g.buildOperationV3(
-						d, summary, operationID, service.GoName, comment, defaultHost, binding.path, binding.body, inputMessage, outputMessage, scopeParams)
+						d, summary, operationID, tagName, comment, defaultHost, binding.path, binding.body, inputMessage, outputMessage, scopeParams)
 					if err != nil {
 						return err
 					}
@@ -1070,6 +1104,14 @@ func (g *OpenAPIv3Generator) addPathsToDocumentV3(d *v3.Document, file *protogen
 					extOperation := proto.GetExtension(method.Desc.Options(), v3.E_Operation)
 					if extOperation != nil {
 						proto.Merge(op, extOperation.(*v3.Operation))
+					}
+
+					// An additional binding is its own operation; give it the summary
+					// the method names for it, so docs don't repeat one title per binding.
+					// It's more specific than an `Operation` annotation's summary, which
+					// applies to every binding, so it's applied after the merge.
+					if s := additionalBindingSummary(methodParams, binding.additional); s != "" {
+						op.Summary = s
 					}
 					// Operation IDs must be unique.
 					if i > 0 {
@@ -1083,7 +1125,7 @@ func (g *OpenAPIv3Generator) addPathsToDocumentV3(d *v3.Document, file *protogen
 
 		if annotationsCount > internalHiddenCount {
 			comment := g.filterCommentString(service.Comments.Leading, false)
-			d.Tags = append(d.Tags, &v3.Tag{Name: service.GoName, Description: comment})
+			d.Tags = addTag(d.Tags, tagName, comment)
 		}
 	}
 	return nil

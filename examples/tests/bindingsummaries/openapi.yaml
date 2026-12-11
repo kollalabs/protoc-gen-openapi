@@ -1,0 +1,344 @@
+# Generated with protoc-gen-openapi
+# https://github.com/kollalabs/protoc-gen-openapi
+
+openapi: 3.0.3
+info:
+    title: Messaging API
+    version: 0.0.1
+paths:
+    /v1/archive:
+        get:
+            tags:
+                - Messaging
+            summary: Get Archived Messages
+            description: |-
+                Summaries follow the declared order of additional_bindings,
+                 even when one is skipped: the custom LOCK binding can't be represented, so
+                 "Get Archived Messages" still lands on /v1/archive. /v1/drafts is past the
+                 end of the list and keeps the method's summary.
+            operationId: Messaging_ListMessages_2
+            parameters:
+                - name: message_id
+                  in: query
+                  schema:
+                    type: string
+                - name: user_id
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Message'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /v1/drafts:
+        get:
+            tags:
+                - Messaging
+            summary: List Messages
+            description: |-
+                Summaries follow the declared order of additional_bindings,
+                 even when one is skipped: the custom LOCK binding can't be represented, so
+                 "Get Archived Messages" still lands on /v1/archive. /v1/drafts is past the
+                 end of the list and keeps the method's summary.
+            operationId: Messaging_ListMessages_3
+            parameters:
+                - name: message_id
+                  in: query
+                  schema:
+                    type: string
+                - name: user_id
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Message'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /v1/messages:
+        get:
+            tags:
+                - Messaging
+            summary: List Messages
+            description: |-
+                Summaries follow the declared order of additional_bindings,
+                 even when one is skipped: the custom LOCK binding can't be represented, so
+                 "Get Archived Messages" still lands on /v1/archive. /v1/drafts is past the
+                 end of the list and keeps the method's summary.
+            operationId: Messaging_ListMessages
+            parameters:
+                - name: message_id
+                  in: query
+                  schema:
+                    type: string
+                - name: user_id
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Message'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /v1/messages/{message_id}:
+        get:
+            tags:
+                - Messaging
+            summary: Get Message
+            description: |-
+                Each binding is its own operation. The first additional
+                 binding takes the summary method_params names for it; the second names an
+                 empty one, so it keeps the method's summary. The names apply whatever the
+                 build tag, though method_params is tagged public_docs.
+            operationId: Messaging_GetMessage
+            parameters:
+                - name: message_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: user_id
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Message'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /v1/messages:lookup:
+        post:
+            tags:
+                - Messaging
+            summary: Get Message
+            description: |-
+                Each binding is its own operation. The first additional
+                 binding takes the summary method_params names for it; the second names an
+                 empty one, so it keeps the method's summary. The names apply whatever the
+                 build tag, though method_params is tagged public_docs.
+            operationId: Messaging_GetMessage_3
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/GetMessageRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Message'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /v1/search:
+        get:
+            tags:
+                - Messaging
+            summary: Search All Messages
+            description: |-
+                An openapi.v3.operation summary applies to every binding,
+                 but a binding's own summary is more specific and wins. A blank entry is
+                 ignored, so /v1/search:all keeps the operation's summary.
+            operationId: Messaging_SearchMessages
+            parameters:
+                - name: message_id
+                  in: query
+                  schema:
+                    type: string
+                - name: user_id
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Message'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /v1/search:all:
+        get:
+            tags:
+                - Messaging
+            summary: Search All Messages
+            description: |-
+                An openapi.v3.operation summary applies to every binding,
+                 but a binding's own summary is more specific and wins. A blank entry is
+                 ignored, so /v1/search:all keeps the operation's summary.
+            operationId: Messaging_SearchMessages_3
+            parameters:
+                - name: message_id
+                  in: query
+                  schema:
+                    type: string
+                - name: user_id
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Message'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /v1/search:archive:
+        get:
+            tags:
+                - Messaging
+            summary: Search Archived Messages
+            description: |-
+                An openapi.v3.operation summary applies to every binding,
+                 but a binding's own summary is more specific and wins. A blank entry is
+                 ignored, so /v1/search:all keeps the operation's summary.
+            operationId: Messaging_SearchMessages_2
+            parameters:
+                - name: message_id
+                  in: query
+                  schema:
+                    type: string
+                - name: user_id
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Message'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /v1/users/{user_id}/messages/{message_id}:
+        get:
+            tags:
+                - Messaging
+            summary: Get Message by User
+            description: |-
+                Each binding is its own operation. The first additional
+                 binding takes the summary method_params names for it; the second names an
+                 empty one, so it keeps the method's summary. The names apply whatever the
+                 build tag, though method_params is tagged public_docs.
+            operationId: Messaging_GetMessage_2
+            parameters:
+                - name: user_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: message_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Message'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+components:
+    schemas:
+        GetMessageRequest:
+            type: object
+            properties:
+                message_id:
+                    type: string
+                user_id:
+                    type: string
+        GoogleProtobufAny:
+            type: object
+            properties:
+                '@type':
+                    type: string
+                    description: The type of the serialized message.
+            additionalProperties: true
+            description: Contains an arbitrary serialized message along with a @type that describes the type of the serialized message.
+        Message:
+            type: object
+            properties:
+                message_id:
+                    type: string
+                text:
+                    type: string
+        Status:
+            type: object
+            properties:
+                code:
+                    type: integer
+                    description: The status code, which should be an enum value of [google.rpc.Code][google.rpc.Code].
+                    format: int32
+                message:
+                    type: string
+                    description: A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the [google.rpc.Status.details][google.rpc.Status.details] field, or localized by the client.
+                details:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/GoogleProtobufAny'
+                    description: A list of messages that carry the error details.  There is a common set of message types for APIs to use.
+            description: 'The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors).'
+tags:
+    - name: Messaging

@@ -55,6 +55,8 @@ var openapiTests = []struct {
 	{name: "Custom Params with build tag postman and public_docs", path: "examples/tests/customparamspostmanandpublic/", protofile: "message.proto", buildTag: []string{"postman", "public_docs"}},
 	{name: "Internal docs method hidden from an untagged build", path: "examples/tests/internaldocs/", protofile: "message.proto"},
 	{name: "Internal docs method shown to the internal_docs build", path: "examples/tests/internaldocsincluded/", protofile: "message.proto", buildTag: []string{"internal_docs"}},
+	{name: "Additional bindings take their own summaries", path: "examples/tests/bindingsummaries/", protofile: "message.proto"},
+	{name: "Service tag_name replaces the Go name as the tag", path: "examples/tests/tagname/", protofile: "message.proto"},
 }
 
 func TestOpenAPIProtobufNaming(t *testing.T) {

@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package tests.tagname.message.v1;
+
+import "google/api/annotations.proto";
+import "openapi/annotations.proto";
+
+option go_package = "github.com/kollalabs/protoc-gen-openapi/examples/tests/tagname/message/v1;message";
+
+// A service whose tag_name replaces its Go name as the tag; operation IDs keep the Go name.
+service MessageNotes {
+  option (openapi.service_params) = {
+    tag_name: "Message Notes"
+  };
+  // Get Message Note | Gets a note.
+  rpc GetMessageNote(GetMessageNoteRequest) returns (MessageNote) {
+    option (google.api.http) = {get: "/v1/notes/{note_id}"};
+  }
+}
+
+// A service sharing another's tag_name joins its section: the tag is listed
+// once, with the first service's description.
+service MessageNoteHistory {
+  option (openapi.service_params) = {
+    tag_name: "Message Notes"
+  };
+  // List Message Note History | Lists a note's earlier versions.
+  rpc ListMessageNoteHistory(GetMessageNoteRequest) returns (MessageNote) {
+    option (google.api.http) = {get: "/v1/notes/{note_id}/history"};
+  }
+}
+
+// A service with no tag_name keeps its Go name as the tag.
+service Messaging {
+  // Get Message | Gets a message.
+  rpc GetMessage(GetMessageNoteRequest) returns (MessageNote) {
+    option (google.api.http) = {get: "/v1/messages/{note_id}"};
+  }
+}
+
+message GetMessageNoteRequest {
+  string note_id = 1;
+}
+
+message MessageNote {
+  string note_id = 1;
+  string text = 2;
+}

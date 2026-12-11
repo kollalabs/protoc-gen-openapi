@@ -27,6 +27,18 @@ message Parameters {
     repeated string build_tags = 2;
     // Keyed by status code ("403", "4XX" or "default"); replaces a generated response with the same key.
     map<string, Response> custom_responses = 3;
+    // Summaries (page titles) for a method's additional_bindings, in the order
+    // they're declared. Each binding is its own operation and by default takes
+    // the method's summary, so docs list the same title more than once. A blank
+    // entry, or a binding past the end of the list, keeps the method's summary.
+    // Wins over an openapi.v3.operation summary, which applies to every binding.
+    // Read from method_params only, whatever the build tag.
+    repeated string additional_binding_summaries = 4;
+    // Tag for a service's operations, which docs such as ReadMe show as the
+    // section name; defaults to the service's name, e.g. "ConsumerAccountNotes".
+    // Services that share one share a section. Read from service_params only,
+    // whatever the build tag.
+    optional string tag_name = 5;
 }
 
 message Response {

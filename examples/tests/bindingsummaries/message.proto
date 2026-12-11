@@ -1,0 +1,88 @@
+syntax = "proto3";
+
+package tests.bindingsummaries.message.v1;
+
+import "google/api/annotations.proto";
+import "openapi/annotations.proto";
+import "openapiv3/annotations.proto";
+
+option go_package = "github.com/kollalabs/protoc-gen-openapi/examples/tests/bindingsummaries/message/v1;message";
+
+service Messaging {
+  // Get Message | Each binding is its own operation. The first additional
+  // binding takes the summary method_params names for it; the second names an
+  // empty one, so it keeps the method's summary. The names apply whatever the
+  // build tag, though method_params is tagged public_docs.
+  rpc GetMessage(GetMessageRequest) returns (Message) {
+    option (google.api.http) = {
+      get : "/v1/messages/{message_id}"
+      additional_bindings {
+        get : "/v1/users/{user_id}/messages/{message_id}"
+      }
+      additional_bindings {
+        post : "/v1/messages:lookup"
+        body : "*"
+      }
+    };
+    option (openapi.method_params) = {
+      build_tags: ["public_docs"]
+      additional_binding_summaries: ["Get Message by User", ""]
+    };
+  }
+
+  // List Messages | Summaries follow the declared order of additional_bindings,
+  // even when one is skipped: the custom LOCK binding can't be represented, so
+  // "Get Archived Messages" still lands on /v1/archive. /v1/drafts is past the
+  // end of the list and keeps the method's summary.
+  rpc ListMessages(GetMessageRequest) returns (Message) {
+    option (google.api.http) = {
+      get : "/v1/messages"
+      additional_bindings {
+        custom : {
+          kind : "LOCK"
+          path : "/v1/messages"
+        }
+      }
+      additional_bindings {
+        get : "/v1/archive"
+      }
+      additional_bindings {
+        get : "/v1/drafts"
+      }
+    };
+    option (openapi.method_params) = {
+      additional_binding_summaries: ["Lock Messages", "Get Archived Messages"]
+    };
+  }
+
+  // Search Messages | An openapi.v3.operation summary applies to every binding,
+  // but a binding's own summary is more specific and wins. A blank entry is
+  // ignored, so /v1/search:all keeps the operation's summary.
+  rpc SearchMessages(GetMessageRequest) returns (Message) {
+    option (google.api.http) = {
+      get : "/v1/search"
+      additional_bindings {
+        get : "/v1/search:archive"
+      }
+      additional_bindings {
+        get : "/v1/search:all"
+      }
+    };
+    option (openapi.v3.operation) = {
+      summary : "Search All Messages"
+    };
+    option (openapi.method_params) = {
+      additional_binding_summaries: ["Search Archived Messages", "  "]
+    };
+  }
+}
+
+message GetMessageRequest {
+  string message_id = 1;
+  string user_id = 2;
+}
+
+message Message {
+  string message_id = 1;
+  string text = 2;
+}
