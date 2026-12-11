@@ -189,6 +189,21 @@ with the same name.
 Options only apply when their `build_tags` (if any) include the `build_tag` plugin option.
 A method's `build_tags` also decide whether the method is generated (see [Build tags](#build-tags)).
 
+### Tag names
+
+Each service's operations are tagged with the service's name, which docs such as ReadMe show as the
+section name, so a multi-word service reads `ConsumerAccountNotes`. Set a readable one with `tag_name`
+in `openapi.service_params`. Operation IDs keep the service's name, so page URLs built from them
+don't change. Like `additional_binding_summaries`, it applies whatever the build tag.
+
+```proto
+service ConsumerAccountNotes {
+    option (openapi.service_params) = {
+        tag_name: "Consumer Account Notes"
+    };
+}
+```
+
 ### Summaries for additional bindings
 
 Each of a method's `additional_bindings` becomes its own operation, and by default each one takes

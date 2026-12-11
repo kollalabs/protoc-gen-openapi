@@ -33,6 +33,10 @@ message Parameters {
     // string, or a binding past the end of the list, keeps the method's summary.
     // Read from method_params only, whatever the build tag.
     repeated string additional_binding_summaries = 4;
+    // Tag for a service's operations, which docs such as ReadMe show as the
+    // section name; defaults to the service's name, e.g. "ConsumerAccountNotes".
+    // Read from service_params only, whatever the build tag.
+    optional string tag_name = 5;
 }
 
 message Response {

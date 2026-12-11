@@ -1033,6 +1033,12 @@ func (g *OpenAPIv3Generator) addPathsToDocumentV3(d *v3.Document, file *protogen
 		// its name and description stay out of builds that hide it entirely.
 		internalHiddenCount := 0
 		params := parametersOption(service.Desc.Options(), open_api_extensions.E_ServiceParams)
+		// The tag names the service's section in docs; service_params can set a
+		// readable one in place of the Go name.
+		tagName := service.GoName
+		if params.GetTagName() != "" {
+			tagName = params.GetTagName()
+		}
 		for _, method := range service.Methods {
 			comment := g.filterMethodDescription(method.Comments.Leading)
 			inputMessage := method.Input
@@ -1071,7 +1077,7 @@ func (g *OpenAPIv3Generator) addPathsToDocumentV3(d *v3.Document, file *protogen
 
 				for i, binding := range bindings {
 					op, path2, err := g.buildOperationV3(
-						d, summary, operationID, service.GoName, comment, defaultHost, binding.path, binding.body, inputMessage, outputMessage, scopeParams)
+						d, summary, operationID, tagName, comment, defaultHost, binding.path, binding.body, inputMessage, outputMessage, scopeParams)
 					if err != nil {
 						return err
 					}
@@ -1102,7 +1108,7 @@ func (g *OpenAPIv3Generator) addPathsToDocumentV3(d *v3.Document, file *protogen
 
 		if annotationsCount > internalHiddenCount {
 			comment := g.filterCommentString(service.Comments.Leading, false)
-			d.Tags = append(d.Tags, &v3.Tag{Name: service.GoName, Description: comment})
+			d.Tags = append(d.Tags, &v3.Tag{Name: tagName, Description: comment})
 		}
 	}
 	return nil
