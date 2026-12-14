@@ -2,6 +2,8 @@ module github.com/kollalabs/protoc-gen-openapi
 
 go 1.24.6
 
+toolchain go1.27.5
+
 require (
 	github.com/envoyproxy/protoc-gen-validate v1.3.3
 	github.com/golang/protobuf v1.5.4
