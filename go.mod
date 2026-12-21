@@ -5,7 +5,7 @@ go 1.24.6
 toolchain go1.27.5
 
 require (
-	github.com/envoyproxy/protoc-gen-validate v1.3.3
+	github.com/envoyproxy/protoc-gen-validate v1.3.4
 	github.com/golang/protobuf v1.5.4
 	github.com/google/gnostic v0.7.1
 	google.golang.org/genproto/googleapis/api v0.0.0-20250811160224-6b04f9b4fc78
